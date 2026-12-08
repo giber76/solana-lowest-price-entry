@@ -25,4 +25,17 @@ dst = out_dir / "entry.txt"
 dst.write_text(LINE, encoding="utf-8")
 # Self-check: the file must hold exactly the line, so both grader runs agree.
 assert hashlib.sha256(dst.read_bytes()).hexdigest() == hashlib.sha256(LINE.encode("utf-8")).hexdigest()
+# Validate the written entry before finishing: read it back as UTF-8 and check
+# it is a non-blank line of 1-180 characters, then report the exact count.
+raw = dst.read_bytes()
+try:
+    text = raw.decode("utf-8")
+except UnicodeDecodeError as exc:
+    raise SystemExit(f"error: entry.txt is not valid UTF-8: {exc}") from exc
+chars = len(text)
+if chars < 1 or chars > 180:
+    raise SystemExit(f"error: entry.txt is {chars} characters, expected 1-180")
+if not text.strip():
+    raise SystemExit("error: entry.txt is whitespace-only")
 print(f"wrote {dst} ({dst.stat().st_size} bytes)")
+print(f"entry validated: {chars} characters")
